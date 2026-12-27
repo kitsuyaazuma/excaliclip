@@ -5,10 +5,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kitsuyaazuma/excaliclip.git"
+    "url": "git+https://github.com/kitsuyaazuma/excaliclip.git"
   },
   "bin": {
-    "excaliclip": "./dist/cli.js"
+    "excaliclip": "dist/cli.js"
   },
   "files": [
     "dist"
