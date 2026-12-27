@@ -247,12 +247,14 @@ describe("checkVideo clean examples", () => {
 
 describe("CLI check subcommand and root options", () => {
   test("check returns ok JSON with exit 0 for clean examples", async () => {
-    for (const args of [
-      ["check", "examples/order.excalidraw"],
-      ["check", "examples/overview.video.ts"],
-      ["check", "examples/cache.video.ts"],
-    ]) {
-      const res = await runCli(args);
+    const results = await Promise.all(
+      [
+        ["check", "examples/order.excalidraw"],
+        ["check", "examples/overview.video.ts"],
+        ["check", "examples/cache.video.ts"],
+      ].map((args) => runCli(args)),
+    );
+    for (const res of results) {
       expect(res.exitCode).toBe(0);
       expect(JSON.parse(res.stdout)).toEqual({ ok: true, issues: [] });
     }
@@ -284,68 +286,59 @@ describe("CLI check subcommand and root options", () => {
     }
   });
 
-  test("root render command requires -o and rejects invalid inputs", async () => {
-    const missingOut = await runCli(["examples/order.excalidraw"]);
+  test("validates CLI flags (--out, --fps, --size, --background)", async () => {
+    const [missingOut, missingDir, infiniteFps, oddSize, badBg, portraitCheck] = await Promise.all([
+      runCli(["examples/order.excalidraw"]),
+      runCli(["examples/order.excalidraw", "-o", "/tmp/excaliclip-nonexistent-dir-99999/out.mp4"]),
+      runCli(["check", "examples/order.excalidraw", "--fps", "Infinity"]),
+      runCli(["check", "examples/order.excalidraw", "--size", "1081x1920"]),
+      runCli(["examples/order.excalidraw", "-o", "/tmp/out.mp4", "--background", "white"]),
+      runCli(["check", "examples/order.excalidraw", "--size", "1080x1920"]),
+    ]);
+
     expect(missingOut.exitCode).toBe(1);
     expect(missingOut.stderr).toContain("-o, --out <file>");
-
-    const missingDir = await runCli([
-      "examples/order.excalidraw",
-      "-o",
-      "/tmp/excaliclip-nonexistent-dir-99999/out.mp4",
-    ]);
     expect(missingDir.exitCode).toBe(1);
     expect(missingDir.stderr).toContain("Output directory does not exist");
-
-    const infiniteFps = await runCli(["check", "examples/order.excalidraw", "--fps", "Infinity"]);
     expect(infiniteFps.exitCode).toBe(1);
     expect(infiniteFps.stderr).toContain("finite positive");
-
-    const oddSize = await runCli(["check", "examples/order.excalidraw", "--size", "1081x1920"]);
     expect(oddSize.exitCode).toBe(1);
     expect(oddSize.stderr).toContain("even positive dimensions");
-
-    const badBg = await runCli([
-      "examples/order.excalidraw",
-      "-o",
-      "/tmp/out.mp4",
-      "--background",
-      "white",
-    ]);
     expect(badBg.exitCode).toBe(1);
     expect(badBg.stderr).toContain("hex color");
-
-    const portraitCheck = await runCli([
-      "check",
-      "examples/order.excalidraw",
-      "--size",
-      "1080x1920",
-    ]);
     expect(portraitCheck.exitCode).toBe(0);
     expect(JSON.parse(portraitCheck.stdout)).toEqual({ ok: true, issues: [] });
+  });
 
+  test("rejects malformed .excalidraw and .ts inputs", async () => {
     const dir = await mkdtemp(join(tmpdir(), "excaliclip-invalid-"));
     try {
       const badJson = join(dir, "bad.excalidraw");
-      await writeFile(badJson, JSON.stringify({ elements: [{ id: "x" }] }));
-      const invalid = await runCli(["check", badJson]);
+      const badPoints = join(dir, "bad-points.excalidraw");
+      const badTs = join(dir, "bad.video.ts");
+      await Promise.all([
+        writeFile(badJson, JSON.stringify({ elements: [{ id: "x" }] })),
+        writeFile(
+          badPoints,
+          JSON.stringify({
+            elements: [
+              { id: "a", type: "arrow", x: 0, y: 0, width: 10, height: 10, points: "nope" },
+            ],
+          }),
+        ),
+        writeFile(badTs, "export default { duration: -1 };\n"),
+      ]);
+
+      const [invalid, invalidPoints, invalidTs] = await Promise.all([
+        runCli(["check", badJson]),
+        runCli(["check", badPoints]),
+        runCli(["check", badTs]),
+      ]);
+
       expect(invalid.exitCode).toBe(1);
       expect(invalid.stderr).toContain("elements[0]");
-
-      const badPoints = join(dir, "bad-points.excalidraw");
-      await writeFile(
-        badPoints,
-        JSON.stringify({
-          elements: [{ id: "a", type: "arrow", x: 0, y: 0, width: 10, height: 10, points: "nope" }],
-        }),
-      );
-      const invalidPoints = await runCli(["check", badPoints]);
       expect(invalidPoints.exitCode).toBe(1);
       expect(invalidPoints.stderr).toContain("elements[0]");
-
-      const badTs = join(dir, "bad.video.ts");
-      await writeFile(badTs, "export default { duration: -1 };\n");
-      const invalidTs = await runCli(["check", badTs]);
       expect(invalidTs.exitCode).toBe(1);
       expect(invalidTs.stderr).toContain("positive finite duration");
     } finally {
