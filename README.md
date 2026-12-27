@@ -6,6 +6,8 @@ This tool is unofficial and is not affiliated with Excalidraw.
 
 ## Demo
 
+https://github.com/user-attachments/assets/394a7aa6-e3ef-482a-83b3-95a4a99d4db5
+
 Render the 16-second self-overview from [examples/overview.video.ts](examples/overview.video.ts).
 
 ```bash
