@@ -7,6 +7,7 @@
     "type": "git",
     "url": "git+https://github.com/kitsuyaazuma/excaliclip.git"
   },
+  "funding": "https://github.com/sponsors/kitsuyaazuma",
   "bin": {
     "excaliclip": "dist/cli.js"
   },
