@@ -1,0 +1,87 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@excalidraw/utils",
+            "message": "Only src/browser/page.ts may import @excalidraw/utils."
+          },
+          {
+            "name": "mediabunny",
+            "message": "Only src/browser/page.ts may import mediabunny."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/browser/page.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["src/core/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^([^.]|\\.[^/]|\\.$)",
+                "message": "src/core/ must stay pure with no I/O or external dependencies. Use relative ./ imports only."
+              }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "Date",
+            "message": "src/core/ must not read the clock."
+          },
+          {
+            "name": "performance",
+            "message": "src/core/ must not read the clock."
+          },
+          {
+            "name": "fetch",
+            "message": "src/core/ must not perform I/O."
+          },
+          {
+            "name": "process",
+            "message": "src/core/ must not access process state."
+          },
+          {
+            "name": "window",
+            "message": "src/core/ must stay pure and environment-independent."
+          },
+          {
+            "name": "document",
+            "message": "src/core/ must stay pure and environment-independent."
+          },
+          {
+            "name": "setTimeout",
+            "message": "src/core/ must not schedule timers."
+          },
+          {
+            "name": "setInterval",
+            "message": "src/core/ must not schedule timers."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "src/core/ must be deterministic; do not call Math.random()."
+          }
+        ]
+      }
+    }
+  ]
+}

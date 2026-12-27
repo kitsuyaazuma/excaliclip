@@ -1,0 +1,53 @@
+{
+  "name": "@kitsuyaazuma/excaliclip",
+  "version": "0.0.0",
+  "description": "Turn Excalidraw drawings into short videos from your terminal. Unofficial.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kitsuyaazuma/excaliclip.git"
+  },
+  "bin": {
+    "excaliclip": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check": "tsc --noEmit && oxlint && oxfmt --check .",
+    "fix": "oxlint --fix && oxfmt .",
+    "prepublishOnly": "pnpm check && pnpm test && pnpm build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "commander": "15.1.0",
+    "playwright-core": "1.66.1"
+  },
+  "devDependencies": {
+    "@excalidraw/utils": "0.1.5",
+    "@types/node": "24.19.5",
+    "fast-check": "5.0.1",
+    "mediabunny": "1.66.8",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.30.1"
+}
