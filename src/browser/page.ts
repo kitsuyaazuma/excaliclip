@@ -18,6 +18,7 @@ interface PageApi {
 }
 
 interface ExportScene {
+  type: "canvas";
   data: { elements: Element[]; files: Record<string, unknown>; appState: Record<string, unknown> };
   config: {
     exportingFrame: typeof cameraFrame & { x: number; y: number; width: number; height: number };
@@ -40,8 +41,8 @@ declare global {
   var excaliclip: PageApi;
 }
 
-const { exportToCanvas } = excalidraw as unknown as {
-  exportToCanvas(scene: ExportScene): Promise<HTMLCanvasElement>;
+const { exportScene } = excalidraw as unknown as {
+  exportScene(scene: ExportScene): Promise<HTMLCanvasElement>;
 };
 
 let session: Session | null = null;
@@ -154,7 +155,8 @@ function picture({ options }: Session, { elements, camera }: Frame): Promise<HTM
   // The camera is a frame of its own, and Excalidraw hides elements that belong to another frame.
   const prepared = elements.map((e, i) => ({ ...e, id: e.id || `part-${i}`, frameId: null }));
   const exportingFrame = { ...cameraFrame, ...camera };
-  return exportToCanvas({
+  return exportScene({
+    type: "canvas",
     data: { elements: prepared, files: options.files, appState: {} },
     config: {
       exportingFrame,
